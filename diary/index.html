@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>주간 플랜 다이어리</title>
+<meta name="claude:search" content="월요일부터 토요일까지 한 페이지에서 보는 주간 플랜 다이어리. 08:00부터 23:00까지 시간마다 할 일을 적고 체크하면 완료로 표시되고, 아래 세일즈팀 관리 칸에 팀원별·요일별 전달사항을 적는다. 흰 바탕에 네이비 포인트의 깔끔한 주간 플래너, 타임테이블, 체크리스트 형태.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{color-scheme:light;--n5:#1D4289;--n6:#193875;--n7:#152E62;--fill:#EEF2F9;--ink:#111827;--mute:#6B7280;--line:#E3E8F0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:13px/1.45 "Pretendard Variable",Pretendard,"Noto Sans KR",Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:14px 14px 32px}
+.scroll{overflow-x:auto}
+button{font:inherit;font-weight:500;cursor:pointer}
+:focus-visible{outline:2px solid var(--n5);outline-offset:1px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;border-bottom:2px solid var(--n5);padding-bottom:10px}
+header img{height:18px;display:block}
+h1{margin:0;font-size:22px;line-height:1.1;font-weight:700;color:var(--n7)}
+.wk{display:flex;align-items:center;gap:6px;margin-left:auto;flex-wrap:wrap}
+.wk b{font-weight:600;color:var(--n7);min-width:150px;text-align:center}
+.wk button{min-height:32px;padding:0 10px;border:1px solid var(--line);background:#fff;border-radius:8px;color:var(--n6)}
+.wk button:hover{background:var(--fill)}
+.st{width:100%;font-size:12px;color:var(--mute)}
+</style>
+<header>
+  <img src="logos/flarelane-wordmark-light.png" alt="FlareLane">
+  <h1>주간 플랜 다이어리</h1>
+  <div class="wk">
+    <button id="prev" aria-label="지난 주">‹ 지난 주</button>
+    <b id="range"></b>
+    <button id="next" aria-label="다음 주">다음 주 ›</button>
+    <button id="now">이번 주</button>
+  </div>
+  <div class="st" id="st">불러오는 중…</div>
+</header>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;padding:8px 0 0}
+.tg{display:inline-flex;align-items:center;gap:8px;min-height:34px;cursor:pointer;font-weight:500;color:var(--n7);user-select:none}
+.tg input{position:absolute;opacity:0;width:1px;height:1px}
+.tg span{width:32px;height:18px;border-radius:9px;background:#CBD3E1;position:relative;flex:none;transition:background .15s}
+.tg span::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .15s}
+.tg input:checked+span{background:var(--n5)}
+.tg input:checked+span::after{transform:translateX(14px)}
+.tg input:focus-visible+span{outline:2px solid var(--n5);outline-offset:2px}
+.seg{display:inline-flex;align-items:center;gap:8px;font-weight:500;color:var(--n7)}
+.seg div{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{min-height:30px;min-width:34px;padding:0 8px;border:0;border-left:1px solid var(--line);background:#fff;color:var(--n6)}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed=true]{background:var(--n5);color:#fff}
+.off{display:none}
+table.one{min-width:0!important}
+.hd td.done .c{visibility:hidden}
+tr.gone{display:none}
+h2{align-items:center}
+.tg.sm{min-height:28px;gap:6px;font-size:12px;font-weight:500}
+.tg.sm em{font-style:normal;color:var(--mute);min-width:24px}
+</style>
+<div class="bar">
+  <label class="tg"><input type="checkbox" id="hidedone" role="switch"><span></span>완료 숨기기</label>
+  <label class="tg"><input type="checkbox" id="oneday" role="switch"><span></span>한 요일만 보기</label>
+  <div class="seg" id="seg" hidden><div role="group" aria-label="볼 요일">
+    <button data-d="mon">월</button><button data-d="tue">화</button><button data-d="wed">수</button><button data-d="thu">목</button><button data-d="fri">금</button><button data-d="sat">토</button>
+  </div></div>
+</div>
+
+<style>
+h2{font-size:15px;font-weight:700;color:var(--n7);margin:18px 0 6px;display:flex;align-items:baseline;gap:10px}
+h2 small{font-size:12px;font-weight:400;color:var(--mute)}
+table{border-collapse:collapse;width:100%;table-layout:fixed}
+th,td{border:1px solid var(--line);padding:0}
+thead th{background:var(--n5);color:#fff;font-weight:600;font-size:12px;padding:5px 4px;text-align:center}
+thead th.today{background:var(--n7)}
+thead th span{display:block;font-size:11px;font-weight:400;opacity:.85}
+tbody th{background:#F7F9FC;color:var(--n6);font-weight:600;font-size:12px;width:56px;text-align:center}
+#plan{min-width:820px}
+#plan td{height:28px}
+.c{display:flex;align-items:flex-start;gap:5px;padding:0 5px;height:100%}
+td.today{background:#FAFBFE}
+.c input[type=checkbox]{width:14px;height:14px;margin:6px 0 0;accent-color:var(--n5);flex:none;cursor:pointer}
+.c textarea.t{flex:1;width:100%;border:0;background:transparent;font:inherit;font-size:13px;line-height:1.45;color:var(--ink);padding:4px 0;outline:none;resize:none;overflow:hidden;display:block;height:27px}
+td:focus-within{box-shadow:inset 0 0 0 2px var(--n5)}
+td.done{background:var(--fill)}
+td.done textarea.t{text-decoration:line-through;color:var(--mute)}
+</style>
+<h2>시간별 할 일 <label class="tg sm"><input type="checkbox" id="show-plan" role="switch" checked><span></span><em>펼침</em></label><small>체크하면 완료 · 엔터는 다음 칸 · 방향키로 칸 이동 · 칸 맨 앞에서 스페이스는 체크</small></h2>
+<div class="scroll" id="box-plan"><table id="plan"></table></div>
+
+<style>
+#team{min-width:820px}
+#team tbody th{width:56px;font-size:12px}
+#team textarea{display:block;width:100%;min-height:64px;border:0;resize:vertical;font:inherit;font-size:13px;line-height:1.45;padding:5px 6px;background:transparent;color:var(--ink);outline:none}
+#team td.today{background:#FAFBFE}
+</style>
+<h2>세일즈팀 관리 <label class="tg sm"><input type="checkbox" id="show-team" role="switch" checked><span></span><em>펼침</em></label><small>팀원별로 전달할 내용</small></h2>
+<div class="scroll" id="box-team"><table id="team"></table></div>
+
+<style>
+@media print{.wk button,.st{display:none}.wrap{padding:0}#plan,#team{min-width:0}}
+</style>
+</div>
+
+<script>
+{
+const DK=['mon','tue','wed','thu','fri','sat'],DN=['월','화','수','목','금','토'];
+const HOURS=Array.from({length:16},(_,i)=>8+i);
+const TEAM=[['gyuho','규호님'],['jongmin','종민님'],['hyeonggyeom','형겸님']];
+const LS='fl-plan-v1';
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-(x.getDay()+6)%7);return x};
+const $=id=>document.getElementById(id);
+let wk=monday(new Date()),wkKey=ymd(wk),data={},db=null,unsub=null;
+const timers={},pending={};
+
+const lsAll=()=>{try{return JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){return{}}};
+const lsSet=(id,v)=>{try{const a=lsAll();a[id]=v;localStorage.setItem(LS,JSON.stringify(a))}catch(e){}};
+const status=t=>{$('st').textContent=t};
+
+function dayDate(i){const d=new Date(wk);d.setDate(d.getDate()+i);return d}
+
+function render(){
+  const today=ymd(new Date());
+  const isT=DK.map((_,i)=>ymd(dayDate(i))===today);
+  const f=dayDate(5);
+  $('range').textContent=`${wk.getFullYear()}.${pad(wk.getMonth()+1)}.${pad(wk.getDate())} – ${pad(f.getMonth()+1)}.${pad(f.getDate())}`;
+  const head=(lbl,pg)=>`<thead><tr><th style="width:${lbl}px"></th>${DK.map((k,i)=>{const d=dayDate(i);return `<th class="${isT[i]?'today':''}">${DN[i]}요일 <span>${d.getMonth()+1}/${d.getDate()}${pg?`<i id="pg-${k}"></i>`:''}</span></th>`}).join('')}</tr></thead>`;
+  $('plan').innerHTML=head(56,1)+'<tbody>'+HOURS.map(h=>`<tr><th>${pad(h)}:00</th>${DK.map((k,i)=>`<td class="${isT[i]?'today':''}" data-k="p_${k}_${pad(h)}"><div class="c"><input type="checkbox" aria-label="${DN[i]} ${pad(h)}:00 완료"><textarea class="t" rows="1" aria-label="${DN[i]} ${pad(h)}:00 할 일"></textarea></div></td>`).join('')}</tr>`).join('')+'</tbody>';
+  $('team').innerHTML=head(56)+'<tbody>'+TEAM.map(([id,n])=>`<tr><th>${n}</th>${DK.map((k,i)=>`<td class="${isT[i]?'today':''}" data-k="m_${id}_${k}"><textarea aria-label="${n} ${DN[i]}요일 전달사항"></textarea></td>`).join('')}</tr>`).join('')+'</tbody>';
+  document.querySelectorAll('[data-k]').forEach(paint);
+  progress();
+}
+
+const fit=el=>{if(!el||!el.classList.contains('t'))return;el.style.height='auto';el.style.height=el.scrollHeight+'px'};
+function paint(td){
+  const v=data[wkKey+'_'+td.dataset.k]||{t:'',d:false};
+  const t=td.querySelector('.t,textarea'),c=td.querySelector('input[type=checkbox]');
+  if(document.activeElement!==t&&t.value!==v.t)t.value=v.t;
+  if(c){c.checked=!!v.d;td.classList.toggle('done',!!v.d)}
+  fit(t);
+}
+
+function progress(){
+  DK.forEach(k=>{
+    let n=0,d=0;
+    HOURS.forEach(h=>{const v=data[wkKey+'_p_'+k+'_'+pad(h)];if(v&&(v.t.trim()||v.d)){n++;if(v.d)d++}});
+    const el=$('pg-'+k);if(el)el.textContent=n?` · ${d}/${n} 완료`:'';
+  });
+  applyView();
+}
+
+const VK='fl-plan-view';
+let view={hide:false,one:false,day:null,plan:true,team:true};
+try{Object.assign(view,JSON.parse(localStorage.getItem(VK)||'{}'))}catch(e){}
+const todayKey=()=>{const i=(new Date().getDay()+6)%7;return i<6?DK[i]:'mon'};
+if(!DK.includes(view.day))view.day=todayKey();
+function applyView(){
+  document.body.classList.toggle('hd',view.hide);
+  $('hidedone').checked=view.hide;$('oneday').checked=view.one;$('seg').hidden=!view.one;
+  document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.d===view.day)));
+  ['plan','team'].forEach(id=>{const on=view[id]!==false,c=$('show-'+id);c.checked=on;c.nextElementSibling.nextElementSibling.textContent=on?'펼침':'숨김';$('box-'+id).hidden=!on});
+  const di=DK.indexOf(view.day);
+  ['plan','team'].forEach(id=>{
+    const tb=$(id);tb.classList.toggle('one',view.one);
+    tb.querySelectorAll('tr').forEach(tr=>{
+      const cs=[...tr.children].slice(1);
+      cs.forEach((c,i)=>c.classList.toggle('off',view.one&&i!==di));
+      tr.classList.toggle('gone',id==='plan'&&view.one&&view.hide&&!!cs[di]&&cs[di].classList.contains('done'));
+    });
+  });
+  if(typeof fit==='function')refit();
+}
+function refit(){document.querySelectorAll('textarea.t').forEach(el=>{if(el.offsetParent)fit(el)})}
+function setView(p){Object.assign(view,p);try{localStorage.setItem(VK,JSON.stringify(view))}catch(e){}applyView()}
+$('show-plan').addEventListener('change',e=>setView({plan:e.target.checked}));
+$('show-team').addEventListener('change',e=>setView({team:e.target.checked}));
+$('hidedone').addEventListener('change',e=>setView({hide:e.target.checked}));
+$('oneday').addEventListener('change',e=>setView({one:e.target.checked}));
+$('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setView({day:b.dataset.d})});
+
+function save(key,patch){
+  const id=wkKey+'_'+key,week=wkKey;
+  const cur=Object.assign({t:'',d:false},data[id],patch);
+  data[id]=cur;lsSet(id,cur);progress();
+  if(!db)return;
+  pending[id]=1;clearTimeout(timers[id]);
+  timers[id]=setTimeout(()=>{
+    db.doc('cells/'+id).set({week,k:key,t:cur.t,d:!!cur.d}).then(()=>{delete pending[id];status('저장됨 · 어느 기기에서 열어도 같은 내용이 보입니다')}).catch(()=>{delete pending[id];status('서버 저장 실패 · 이 브라우저에는 저장됨')});
+  },patch.d!==undefined?0:500);
+}
+
+document.addEventListener('input',e=>{const td=e.target.closest('[data-k]');if(td&&e.target.type!=='checkbox'){fit(e.target);save(td.dataset.k,{t:e.target.value.replace(/\n/g,' ')})}});
+addEventListener('resize',()=>document.querySelectorAll('textarea.t').forEach(fit));
+const AR={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]};
+document.addEventListener('keydown',e=>{
+  const a=AR[e.key],t=e.target;
+  if(!a||e.isComposing||e.keyCode===229||e.shiftKey||e.altKey||e.ctrlKey||e.metaKey)return;
+  const td=t.closest&&t.closest('[data-k]');
+  if(!td||t.tagName!=='TEXTAREA')return;
+  const v=t.value,s=t.selectionStart,en=t.selectionEnd,ta=!t.classList.contains('t');
+  if(e.key==='ArrowLeft'&&!(s===0&&en===0))return;
+  if(e.key==='ArrowRight'&&!(s===v.length&&en===v.length))return;
+  if(ta&&e.key==='ArrowUp'&&v.slice(0,s).includes('\n'))return;
+  if(ta&&e.key==='ArrowDown'&&v.slice(en).includes('\n'))return;
+  const vis=tr=>[...tr.querySelectorAll('td')].filter(x=>!x.classList.contains('off'));
+  const rows=[...document.querySelectorAll('#plan tbody tr,#team tbody tr')].filter(x=>!x.classList.contains('gone')&&x.offsetParent);
+  const tr=td.parentElement,r=rows.indexOf(tr),c=vis(tr).indexOf(td);
+  const nr=rows[r+a[0]],cell=nr&&vis(nr)[c+a[1]];
+  const n=cell&&cell.querySelector('.t,textarea');
+  if(!n)return;
+  e.preventDefault();n.focus();
+  const p=e.key==='ArrowLeft'?n.value.length:0;n.setSelectionRange(p,p);
+});
+document.addEventListener('keydown',e=>{
+  const t=e.target;
+  if(e.key===' '&&!e.isComposing&&e.keyCode!==229&&t.classList&&t.classList.contains('t')&&t.selectionStart===0&&t.selectionEnd===0){
+    const td=t.closest('[data-k]'),c=td&&td.querySelector('input[type=checkbox]');
+    if(c){e.preventDefault();c.checked=!c.checked;td.classList.toggle('done',c.checked);save(td.dataset.k,{d:c.checked})}
+    return;
+  }
+  if(e.key!=='Enter'||e.isComposing||e.keyCode===229||!e.target.classList.contains('t'))return;
+  const td=e.target.closest('[data-k]');if(!td)return;
+  e.preventDefault();
+  const k=td.dataset.k.split('_')[1],step=e.shiftKey?-1:1;
+  const list=d=>HOURS.map(h=>document.querySelector(`[data-k="p_${d}_${pad(h)}"]`)).filter(x=>!x.parentElement.classList.contains('gone'));
+  let di=DK.indexOf(k),L=list(k),i=L.indexOf(td)+step,nt=L[i];
+  if(!nt&&!view.one){di=(di+step+DK.length)%DK.length;L=list(DK[di]);nt=step>0?L[0]:L[L.length-1]}
+  const n=nt&&nt.querySelector('.t');
+  if(n){n.focus();n.setSelectionRange(0,0)}
+});
+document.addEventListener('change',e=>{if(e.target.type!=='checkbox')return;const td=e.target.closest('[data-k]');td.classList.toggle('done',e.target.checked);save(td.dataset.k,{d:e.target.checked})});
+
+function subscribe(){
+  if(unsub){try{unsub()}catch(e){}unsub=null}
+  if(!db)return;
+  const week=wkKey;
+  const to=setTimeout(()=>status('서버 응답이 늦습니다 · 이 브라우저에는 저장됩니다'),10000);
+  try{
+    unsub=db.collection('cells').where('week','==',week).onSnapshot(s=>{
+      clearTimeout(to);if(week!==wkKey)return;
+      s.docs.forEach(d=>{const v=d.data(),id=week+'_'+v.k;if(pending[id])return;data[id]={t:v.t||'',d:!!v.d};lsSet(id,data[id]);const td=document.querySelector(`[data-k="${v.k}"]`);if(td)paint(td)});
+      progress();status('저장됨 · 어느 기기에서 열어도 같은 내용이 보입니다');
+    },()=>{clearTimeout(to);status('이 브라우저에만 저장 중')});
+  }catch(e){clearTimeout(to);status('이 브라우저에만 저장 중')}
+}
+
+function load(){
+  wkKey=ymd(wk);
+  const all=lsAll();data={};
+  for(const id in all)if(id.startsWith(wkKey+'_'))data[id]=all[id];
+  render();subscribe();
+}
+const shift=n=>{wk=new Date(wk);wk.setDate(wk.getDate()+n);load()};
+$('prev').onclick=()=>shift(-7);
+$('next').onclick=()=>shift(7);
+$('now').onclick=()=>{wk=monday(new Date());load()};
+
+load();
+status('이 브라우저에 자동 저장됩니다');
+const use=window.claude&&window.claude.use;
+if(use)use('db').then(x=>{db=x;if(db)subscribe()}).catch(()=>{});
+}
+</script>
+</body>
+</html>
