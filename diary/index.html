@@ -28,6 +28,8 @@ h1{margin:0;font-size:22px;line-height:1.1;font-weight:700;color:var(--n7)}
 .wk b{font-weight:600;color:var(--n7);min-width:150px;text-align:center}
 .wk button{min-height:32px;padding:0 10px;border:1px solid var(--line);background:#fff;border-radius:8px;color:var(--n6)}
 .wk button:hover{background:var(--fill)}
+.wk a.cal{display:inline-flex;align-items:center;min-height:32px;padding:0 10px;border-radius:8px;background:var(--n5);color:#fff;text-decoration:none;font-weight:500}
+.wk a.cal:hover{background:var(--n6)}
 .st{width:100%;font-size:12px;color:var(--mute)}
 </style>
 <header>
@@ -38,6 +40,7 @@ h1{margin:0;font-size:22px;line-height:1.1;font-weight:700;color:var(--n7)}
     <b id="range"></b>
     <button id="next" aria-label="다음 주">다음 주 ›</button>
     <button id="now">이번 주</button>
+    <a class="cal" href="https://calendar.google.com/calendar/u/0/r/year" target="_blank" rel="noopener">1년 캘린더 ↗</a>
   </div>
   <div class="st" id="st">불러오는 중…</div>
 </header>
